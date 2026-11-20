@@ -1,4 +1,4 @@
-# Bike Routing — an AI-native tour planner
+# Bike Planner — an AI-native multi-agent tour planner
 
 > Ask a chat agent to plan a 4,000 km bike tour with rail-accessible
 > overnights, then watch the map paint the plan while the agent
@@ -7,6 +7,19 @@
 > call you can see.
 
 ![Hero screenshot — see `NOTES/demo-script.md` for the capture prompt](NOTES/hero.png)
+
+## Results at a glance
+
+| Metric | Result |
+|---|---|
+| Planning time | Days by hand, down to minutes |
+| Cost per plan | ~$0.50 |
+| Routing latency | ~100 ms warm queries across 4 countries |
+| Memory | 5 GB down to 300 MB steady-state RSS via lazy LRU loading |
+| Framework comparison | Native Anthropic SDK: 233 lines of backend code and 14 tool calls, vs. LangGraph: 570 lines and 22 tool calls |
+| Real-world use | Used to plan an actual multi-country bike tour |
+
+**Contents:** [Results](#results-at-a-glance) · [Architecture](#architecture) · [Skills demonstrated](#skills-demonstrated-ds--ai-engineer) · [Demo prompts](#live-demo-prompts) · [Eval harness](#eval-harness) · [Observability](#observability) · [Setup](#prerequisites) · [Limitations & next steps](#limitations--next-steps) · [Project layout](#project-layout) · [License](#license)
 
 ## What this is (portfolio version)
 
@@ -188,7 +201,7 @@ target in that module.
 
 ---
 
-## Original project name
+## Project background
 
 A self-supported bike-tour planner for the Graz → Copenhagen corridor.
 OpenStreetMap data + a Postgres/pgRouting-backed SPT preprocess + scenic
@@ -373,11 +386,20 @@ A static single-page app driven by the API. nginx serves it on port
 docker compose up -d --build
 ```
 
-Open `http://localhost:8080` (or via Tailscale,
-`http://desktop-nk6flc3.tail9115a7.ts.net:8080`).
+Open `http://localhost:8080`.
 
 
 ---
+
+## Limitations & next steps
+
+| Area | Status |
+|---|---|
+| Coverage | Four countries (Austria, Czechia, Germany, Denmark). Adding one means re-running the ~3-hour, ~10 GB preprocess. |
+| Deployment | The serving stack fits a 1 vCPU / 2 GB VM, but the preprocess needs a large machine, so DB artifacts ship separately. |
+| Setup | The Postgres schema is still applied by hand (see `pgrouting/schema.sql`). |
+| Scaling | The MCP `Dispatcher` is designed for geographic sharding via `REGION_AWARE_TOOLS`; regions are not split yet. |
+| Deferred features | Sidebar features archived before the portfolio pivot are listed in `NOTES/deferred.md`. |
 
 ## Project layout
 
@@ -457,3 +479,8 @@ Port bindings use `0.0.0.0` so they're reachable on any interface.
 |-------|----------------------|
 | 8001  | FastAPI (8000 in container) |
 | 8080  | Web UI               |
+
+
+## License
+
+MIT, see [LICENSE](LICENSE). Map data © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright).
